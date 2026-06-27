@@ -1,0 +1,90 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# SEO Auditor — central configuration (loaded once; no magic numbers in code)
+#
+# White-hat only: audit sites you own. Crawling is restricted to the start
+# domain (and any extra hosts in `crawl.allowlist`), obeys robots.txt and
+# <meta robots>, and is rate-limited. Copy to config.local.yaml to customise.
+# ─────────────────────────────────────────────────────────────────────────────
+
+start_url: ""
+
+crawl:
+  max_pages: 100
+  delay: 1.0                       # seconds between requests (rate limit)
+  timeout: 15.0
+  user_agent: "SEO-Auditor/1.0 (+white-hat self-audit)"
+  obey_robots: true                # respect robots.txt while crawling
+  respect_meta_robots: true        # don't follow links from <meta robots nofollow>
+  allowlist: []                    # extra hostnames allowed to crawl; empty = start host only
+
+report:
+  html_output: "reports/seo-report.html"
+  json_output: "reports/seo-report.json"
+
+# ── On-page thresholds (titles / meta) ───────────────────────────────────────
+thresholds:
+  title_min: 10
+  title_max: 60
+  meta_description_min: 50
+  meta_description_max: 160
+  slow_page_seconds: 2.0
+  heavy_page_kb: 500
+
+# ── Pillar 1: crawl & indexability ───────────────────────────────────────────
+indexability:
+  max_redirect_chain: 2            # redirect hops above this -> warning
+  max_crawl_depth: 4               # depth (clicks from start) above this -> notice
+  check_sitemap_sync: true         # compare sitemap URLs against the crawl
+
+# ── Pillar 2: technical & performance (HTML-only signals) ────────────────────
+performance:
+  max_page_weight_kb: 1024         # total HTML size above this -> warning
+  max_render_blocking: 5           # blocking <script>/<link> above this -> warning
+  oversize_image_kb: 200           # per-image hint threshold
+  require_viewport: true
+  require_https: true
+  psi:                             # optional PageSpeed Insights (real Core Web Vitals)
+    enabled: false
+    api_key: ""                    # set a key to enable; empty -> skipped with a notice
+    strategy: "mobile"             # mobile | desktop
+
+# ── Pillar 3a: structured data ───────────────────────────────────────────────
+structured_data:
+  expected_types: ["Organization", "WebSite", "BreadcrumbList"]
+  require_open_graph: true
+  require_twitter_card: true
+
+# ── Pillar 3b: links ─────────────────────────────────────────────────────────
+links:
+  check_external: true             # HEAD-check external links for broken status
+  max_external_to_check: 200
+  high_nofollow_ratio: 0.5         # nofollow share above this -> notice
+
+# ── Inferred keyword engine (PRESERVED defaults — do not change semantics) ────
+keywords:
+  top_site: 50
+  top_page: 10
+  focus_min_score: 5.0             # focus accepted only if score >= this
+  confidence_divisor: 14.0         # confidence = score / divisor (capped at 1.0)
+  stuffing_pct: 5.0                # density above this = keyword stuffing
+  thin_words: 200                  # body words below this = thin content
+  weights:
+    title: 5
+    h1: 4
+    url_slug: 4
+    first_paragraph: 3
+    headings: 2                    # H2/H3
+    body_freq_cap: 6               # min(count, cap) * factor
+    body_freq_factor: 0.6
+    tfidf_multiplier: 2
+    bigram_bonus: 1.2
+    trigram_bonus: 0.6
+  penalties:
+    focus_missing_title: 15
+    focus_missing_h1: 10
+    focus_missing_url: 8
+    focus_missing_first_paragraph: 8
+    stuffing: 15
+    no_focus: 25
+    h1_problem: 6                  # multiple or missing H1
+    thin_content: 15

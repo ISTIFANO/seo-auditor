@@ -19,6 +19,8 @@ class CrawlConfig:
     timeout: float = 15.0
     user_agent: str = "SEO-Auditor/1.0 (+self-audit)"
     obey_robots: bool = True
+    respect_meta_robots: bool = True
+    allowlist: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -32,11 +34,20 @@ class Thresholds:
 
 
 @dataclass
+class IndexabilityConfig:
+    max_redirect_chain: int = 2
+    max_crawl_depth: int = 4
+    check_sitemap_sync: bool = True
+
+
+@dataclass
 class Config:
     start_url: str = ""
-    output: str = "reports/seo-report.html"
+    output: str = "reports/seo-report.html"          # HTML report path
+    json_output: str = "reports/seo-report.json"     # machine-readable report path
     crawl: CrawlConfig = field(default_factory=CrawlConfig)
     thresholds: Thresholds = field(default_factory=Thresholds)
+    indexability: IndexabilityConfig = field(default_factory=IndexabilityConfig)
 
     # ── loading ──────────────────────────────────────────────────────────────
     @classmethod
@@ -57,9 +68,16 @@ class Config:
     def _apply(self, data: dict[str, Any]) -> None:
         if "start_url" in data:
             self.start_url = data["start_url"]
-        if "report" in data and isinstance(data["report"], dict):
-            self.output = data["report"].get("output", self.output)
-        for section, target in (("crawl", self.crawl), ("thresholds", self.thresholds)):
+        report = data.get("report") or {}
+        if isinstance(report, dict):
+            # Support both the new keys and the legacy `report.output`.
+            self.output = report.get("html_output", report.get("output", self.output))
+            self.json_output = report.get("json_output", self.json_output)
+        for section, target in (
+            ("crawl", self.crawl),
+            ("thresholds", self.thresholds),
+            ("indexability", self.indexability),
+        ):
             values = data.get(section) or {}
             for key, value in values.items():
                 if hasattr(target, key):
