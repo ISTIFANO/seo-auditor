@@ -18,51 +18,66 @@ export default function AuditForm({ onSubmit, disabled }) {
   }
 
   return (
-    <form className="card form" onSubmit={submit}>
-      <label className="field field--wide">
-        <span>Website URL</span>
+    <form className="glass form" onSubmit={submit}>
+      <div className="field">
+        <i className="ti ti-world-www fi" />
         <input
           type="url"
-          placeholder="https://your-domain.com"
+          placeholder=" "
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           required
         />
-      </label>
+        <label>Website URL</label>
+      </div>
 
-      <label className="field">
-        <span>Max pages</span>
-        <input
-          type="number"
-          min="1"
-          max="5000"
-          value={maxPages}
-          onChange={(e) => setMaxPages(e.target.value)}
-        />
-      </label>
+      <div className="form-row">
+        <div className="field">
+          <i className="ti ti-stack-2 fi" />
+          <input
+            type="number"
+            min="1"
+            max="5000"
+            placeholder=" "
+            value={maxPages}
+            onChange={(e) => setMaxPages(e.target.value)}
+          />
+          <label>Max pages</label>
+        </div>
 
-      <label className="field">
-        <span>Delay (s)</span>
-        <input
-          type="number"
-          min="0"
-          step="0.1"
-          value={delay}
-          onChange={(e) => setDelay(e.target.value)}
-        />
-      </label>
+        <div className="field">
+          <i className="ti ti-clock fi" />
+          <input
+            type="number"
+            min="0"
+            step="0.1"
+            placeholder=" "
+            value={delay}
+            onChange={(e) => setDelay(e.target.value)}
+          />
+          <label>Delay (s)</label>
+        </div>
 
-      <label className="field field--check">
-        <input
-          type="checkbox"
-          checked={obeyRobots}
-          onChange={(e) => setObeyRobots(e.target.checked)}
-        />
-        <span>Obey robots.txt</span>
-      </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={obeyRobots}
+            onChange={(e) => setObeyRobots(e.target.checked)}
+          />
+          Obey robots.txt
+        </label>
+      </div>
 
-      <button className="btn btn--primary" type="submit" disabled={disabled}>
-        {disabled ? "Running…" : "Run audit"}
+      <button className="btn btn-primary" type="submit" disabled={disabled} style={{ width: "100%" }}>
+        {disabled ? (
+          <>
+            <i className="ti ti-loader-2" style={{ animation: "spin 0.8s linear infinite" }} /> Running…
+          </>
+        ) : (
+          <>
+            <i className="ti ti-radar-2" /> Run audit
+          </>
+        )}
       </button>
     </form>
   );

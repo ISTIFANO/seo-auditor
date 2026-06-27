@@ -1,6 +1,12 @@
 export default function IssueList({ issues }) {
   if (!issues.length) {
-    return <div className="card empty">No issues found. 🎉</div>;
+    return (
+      <div className="glass empty">
+        <div className="orb"><i className="ti ti-circle-check" /></div>
+        <h4>No issues found</h4>
+        <p className="muted">This site looks healthy. Nicely done.</p>
+      </div>
+    );
   }
 
   const byCategory = {};
@@ -10,12 +16,14 @@ export default function IssueList({ issues }) {
 
   return (
     <section className="section">
-      <h3>Findings ({issues.length})</h3>
+      <div className="section-head">
+        <h3>Findings ({issues.length})</h3>
+      </div>
       {Object.entries(byCategory).map(([category, items]) => (
-        <div className="card cat" key={category}>
+        <div className="glass cat" key={category}>
           <div className="cat__head">
             <span>{category}</span>
-            <span>{items.length}</span>
+            <span className="count">{items.length}</span>
           </div>
           {items.map((it, idx) => (
             <div className="issue" key={idx}>
