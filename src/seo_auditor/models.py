@@ -7,26 +7,48 @@ from enum import Enum
 
 
 class Severity(str, Enum):
-    """How serious an issue is. Ordered worst-first for sorting/grouping."""
+    """How serious an issue is. Ordered worst-first for sorting/grouping.
 
+    `critical`/`warning`/`notice` are the canonical levels used by the pillar
+    modules; `error`/`info` are retained aliases for the older checks.
+    """
+
+    CRITICAL = "critical"
     ERROR = "error"
     WARNING = "warning"
+    NOTICE = "notice"
     INFO = "info"
 
     @property
     def rank(self) -> int:
-        return {"error": 0, "warning": 1, "info": 2}[self.value]
+        return {"critical": 0, "error": 0, "warning": 1, "notice": 2, "info": 2}[self.value]
+
+
+class Pillar(str, Enum):
+    """Audit pillar an issue belongs to."""
+
+    INDEXABILITY = "Crawl & indexability"
+    PERFORMANCE = "Technical & performance"
+    STRUCTURED_DATA = "Structured data"
+    LINKS = "Links"
+    CONTENT = "Content & keywords"
 
 
 @dataclass
 class Issue:
-    """A single finding produced by a check."""
+    """A single finding produced by a check or pillar.
+
+    `pillar` and `recommended_fix` are optional so the older checks keep working
+    while pillars populate them; every pillar issue ships a concrete fix.
+    """
 
     category: str
     severity: Severity
     message: str
     url: str = ""
     detail: str = ""
+    pillar: str = ""
+    recommended_fix: str = ""
 
 
 @dataclass
@@ -48,6 +70,10 @@ class Page:
     meta_description: str | None = None
     meta_robots: str | None = None
     canonical: str | None = None
+    depth: int = 0                  # clicks from the start URL (BFS level)
+    final_url: str = ""             # URL after following redirects
+    redirect_chain: list[str] = field(default_factory=list)  # intermediate hops
+    hreflang: list[tuple[str, str]] = field(default_factory=list)  # (lang, href)
     h1_count: int = 0
     # Content captured for inferred keyword analysis (on-page signals only).
     h1_texts: list[str] = field(default_factory=list)
