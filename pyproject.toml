@@ -17,10 +17,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.4"]
+dev = ["pytest>=7.4", "httpx>=0.27"]
+api = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
 
 [project.scripts]
 seo-auditor = "seo_auditor.cli:main"
+seo-auditor-api = "seo_auditor.api.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
