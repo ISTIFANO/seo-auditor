@@ -83,7 +83,7 @@ export default function App() {
     <>
       <div className={`app-loader ${booted ? "hide" : ""}`} aria-hidden="true">
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <div className="ring"><i className="ti ti-radar-2" /></div>
+          <img className="loader-logo" src="/imgs/logo.png" alt="SEO Auditor" />
           <div className="pl"><i /></div>
         </div>
       </div>
