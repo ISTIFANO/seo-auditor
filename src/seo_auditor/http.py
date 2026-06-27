@@ -7,7 +7,7 @@ Every network request in the tool goes through Fetcher so the configured delay
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import requests
 
@@ -22,10 +22,15 @@ class FetchResult:
     text: str
     content_length: int
     error: str | None = None
+    redirects: list[str] = field(default_factory=list)  # intermediate redirect URLs
 
     @property
     def ok(self) -> bool:
         return self.error is None and 200 <= self.status_code < 300
+
+    @property
+    def redirected(self) -> bool:
+        return bool(self.redirects) or (self.url != self.requested_url)
 
 
 class Fetcher:
@@ -100,6 +105,7 @@ class Fetcher:
             content_type=content_type,
             text=text,
             content_length=length,
+            redirects=[r.url for r in resp.history],
         )
 
     def close(self) -> None:
