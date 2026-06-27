@@ -22,6 +22,12 @@ htmlcov/
 reports/
 *.report.html
 
+# Frontend (Node) build artifacts
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
 # Local config / secrets
 config/config.local.yaml
 
