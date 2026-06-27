@@ -4,7 +4,9 @@ import AuditForm from "./components/AuditForm.jsx";
 import Summary from "./components/Summary.jsx";
 import IssueList from "./components/IssueList.jsx";
 import PagesTable from "./components/PagesTable.jsx";
+import Keywords from "./components/Keywords.jsx";
 import Tutorial from "./components/Tutorial.jsx";
+import { downloadRobots, downloadSitemap } from "./sitemap";
 
 const REPO = "https://github.com/ISTIFANO/seo-auditor";
 
@@ -156,6 +158,12 @@ export default function App() {
                 <button className="btn btn-primary" onClick={() => handleDownloadPdf(result)}>
                   <i className="ti ti-file-type-pdf" /> Download PDF
                 </button>
+                <button className="btn btn-glass" onClick={() => downloadSitemap(result)}>
+                  <i className="ti ti-sitemap" /> sitemap.xml
+                </button>
+                <button className="btn btn-glass" onClick={() => downloadRobots(result)}>
+                  <i className="ti ti-robot" /> robots.txt
+                </button>
                 <a className="btn btn-glass" href={reportUrl(job.id)} target="_blank" rel="noreferrer">
                   <i className="ti ti-external-link" /> HTML report
                 </a>
@@ -163,6 +171,7 @@ export default function App() {
             </div>
             <Summary summary={result.summary} />
             <IssueList issues={result.issues} />
+            {result.keywords && <Keywords data={result.keywords} />}
             <PagesTable pages={result.pages} />
           </>
         )}
