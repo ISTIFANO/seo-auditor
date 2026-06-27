@@ -116,7 +116,19 @@ class Crawler:
         if canonical and canonical.get("href"):
             page.canonical = canonical["href"].strip()
 
-        page.h1_count = len(soup.find_all("h1"))
+        # Headings (text kept for inferred keyword analysis)
+        page.h1_texts = [h.get_text(" ", strip=True) for h in soup.find_all("h1")]
+        page.h2_texts = [h.get_text(" ", strip=True) for h in soup.find_all("h2")]
+        page.h3_texts = [h.get_text(" ", strip=True) for h in soup.find_all("h3")]
+        page.h1_count = len(page.h1_texts)
+
+        meta_kw = soup.find("meta", attrs={"name": "keywords"})
+        if meta_kw and meta_kw.get("content"):
+            page.meta_keywords = meta_kw["content"].strip()
+
+        first_p = soup.find("p")
+        if first_p:
+            page.first_paragraph = first_p.get_text(" ", strip=True)
 
         for img in soup.find_all("img"):
             alt = img.get("alt")  # missing attr -> None
@@ -125,10 +137,20 @@ class Crawler:
         page.schema_types = self._schema_types(soup)
         self._collect_links(page, soup)
 
+        # Visible body text — strip non-content tags first.
+        scope = soup.body or soup
+        for tag in scope(["script", "style", "noscript", "template", "svg"]):
+            tag.decompose()
+        page.body_text = scope.get_text(" ", strip=True)
+
     def _collect_links(self, page: Page, soup: BeautifulSoup) -> None:
         internal: set[str] = set()
         external: set[str] = set()
+        anchors: list[str] = []
         for a in soup.find_all("a", href=True):
+            text = a.get_text(" ", strip=True)
+            if text:
+                anchors.append(text)
             target = resolve(page.url, a["href"])
             if not target:
                 continue
@@ -138,6 +160,7 @@ class Crawler:
                 external.add(target)
         page.internal_links = sorted(internal)
         page.external_links = sorted(external)
+        page.anchor_texts = anchors
 
     @staticmethod
     def _schema_types(soup: BeautifulSoup) -> list[str]:

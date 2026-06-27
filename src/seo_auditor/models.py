@@ -49,6 +49,14 @@ class Page:
     meta_robots: str | None = None
     canonical: str | None = None
     h1_count: int = 0
+    # Content captured for inferred keyword analysis (on-page signals only).
+    h1_texts: list[str] = field(default_factory=list)
+    h2_texts: list[str] = field(default_factory=list)
+    h3_texts: list[str] = field(default_factory=list)
+    first_paragraph: str = ""
+    body_text: str = ""
+    anchor_texts: list[str] = field(default_factory=list)
+    meta_keywords: str | None = None
     internal_links: list[str] = field(default_factory=list)
     external_links: list[str] = field(default_factory=list)
     images: list[ImageRef] = field(default_factory=list)
@@ -76,6 +84,7 @@ class AuditReport:
     start_url: str
     pages: list[Page] = field(default_factory=list)
     issues: list[Issue] = field(default_factory=list)
+    keywords: dict | None = None    # inferred keyword analysis (see keywords.py)
     started_at: str = ""
     finished_at: str = ""
 

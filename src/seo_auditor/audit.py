@@ -9,6 +9,7 @@ from .checks import images, links, performance, schema, site_files, titles
 from .config import Config
 from .crawler import Crawler
 from .http import Fetcher
+from .keywords import analyze_keywords
 from .models import AuditReport, Page
 from .urls import registrable_host
 
@@ -44,6 +45,12 @@ def run_audit(config: Config, on_page: Callable[[Page], None] | None = None) -> 
         # Network-touching checks (reuse the rate-limited fetcher).
         links.check(report, config, crawler.link_sources, fetcher)
         site_files.check(report, config, fetcher)
+
+        # Inferred keyword analysis (offline, from crawl data only).
+        try:
+            report.keywords = analyze_keywords(report.pages)
+        except Exception:  # noqa: BLE001 - never let analysis break the audit
+            report.keywords = None
     finally:
         fetcher.close()
 

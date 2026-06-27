@@ -82,6 +82,11 @@ def render(report: AuditReport) -> str:
     parts.append("<h2>Findings</h2>")
     parts.append(_issues_html(report.issues))
 
+    if report.keywords and report.keywords.get("pages"):
+        parts.append("<h2>Inferred keywords <small style='font-weight:400;color:#64748b'>"
+                     "(on-page signals only — not Google ranking data)</small></h2>")
+        parts.append(_keywords_html(report.keywords))
+
     parts.append("<h2>Crawled pages</h2>")
     parts.append(_pages_table(report))
 
@@ -91,6 +96,50 @@ def render(report: AuditReport) -> str:
     )
     parts.append("</div></body></html>")
     return "".join(parts)
+
+
+def _keywords_html(kw: dict) -> str:
+    out = []
+
+    site = kw.get("site_index", [])[:15]
+    if site:
+        rows = "".join(
+            f"<tr><td>{html.escape(s['keyword'])}</td><td>{s['pages']}</td>"
+            f"<td>{s['avg_density']}%</td><td>{s['tfidf']}</td></tr>"
+            for s in site
+        )
+        out.append("<h3 style='font-size:15px;margin:18px 0 8px'>Top inferred keywords</h3>")
+        out.append("<table><thead><tr><th>Keyword</th><th>Pages</th>"
+                   "<th>Avg density</th><th>TF-IDF</th></tr></thead><tbody>"
+                   + rows + "</tbody></table>")
+
+    cann = kw.get("cannibalization", [])
+    if cann:
+        rows = "".join(
+            f"<tr><td>{html.escape(c['keyword'])}</td><td>{len(c['pages'])}</td>"
+            f"<td>{c['similarity']}</td><td class='url'>"
+            f"<a href='{html.escape(c['primary'])}'>{html.escape(c['primary'])}</a></td></tr>"
+            for c in cann[:15]
+        )
+        out.append("<h3 style='font-size:15px;margin:22px 0 8px'>Keyword cannibalization</h3>")
+        out.append("<table><thead><tr><th>Focus keyword</th><th>Pages</th>"
+                   "<th>Similarity</th><th>Suggested primary</th></tr></thead><tbody>"
+                   + rows + "</tbody></table>")
+
+    pages = sorted(kw.get("pages", []), key=lambda p: p["seo_score"])[:25]
+    rows = "".join(
+        "<tr>"
+        f"<td class='url'><a href='{html.escape(p['url'])}'>{html.escape(p['url'])}</a></td>"
+        f"<td>{html.escape(p['focus_keyword'] or '—')}</td>"
+        f"<td>{p['seo_score']}</td><td>{p['word_count']}</td>"
+        f"<td>{len(p['issues'])}</td></tr>"
+        for p in pages
+    )
+    out.append("<h3 style='font-size:15px;margin:22px 0 8px'>Per-page focus keyword &amp; SEO score</h3>")
+    out.append("<table><thead><tr><th>URL</th><th>Focus keyword</th>"
+               "<th>SEO score</th><th>Words</th><th>Issues</th></tr></thead><tbody>"
+               + rows + "</tbody></table>")
+    return "".join(out)
 
 
 def write(report: AuditReport, output: str | Path) -> Path:

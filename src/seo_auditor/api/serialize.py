@@ -20,6 +20,7 @@ def report_to_dict(report: AuditReport) -> dict:
             "notices": report.count(Severity.INFO),
             "failed_requests": failed,
         },
+        "keywords": report.keywords,
         "issues": [
             {
                 "category": i.category,
