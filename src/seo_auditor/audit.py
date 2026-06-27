@@ -5,12 +5,13 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Callable
 
-from .checks import images, links, performance, schema, site_files, titles
+from .checks import images, links, performance, schema, titles
 from .config import Config
 from .crawler import Crawler
 from .http import Fetcher
 from .keywords import analyze_keywords
 from .models import AuditReport, Page
+from .pillars import indexability
 from .urls import registrable_host
 
 
@@ -42,9 +43,11 @@ def run_audit(config: Config, on_page: Callable[[Page], None] | None = None) -> 
         performance.check(report, config)
         schema.check(report, config)
 
+        # Pillar 1 — crawl & indexability (folds in the old robots/sitemap check).
+        indexability.analyze(report, config, crawler.link_sources, fetcher)
+
         # Network-touching checks (reuse the rate-limited fetcher).
         links.check(report, config, crawler.link_sources, fetcher)
-        site_files.check(report, config, fetcher)
 
         # Inferred keyword analysis (offline, from crawl data only).
         try:

@@ -1,6 +1,6 @@
 """Tests for the individual SEO checks."""
 
-from seo_auditor.checks import images, links, performance, schema, site_files, titles
+from seo_auditor.checks import images, links, performance, schema, titles
 from seo_auditor.models import Severity
 
 from .conftest import FakeFetcher, img, make_page, text_result
@@ -81,25 +81,5 @@ def test_existing_link_not_flagged(report, config):
     links.check(report, config, link_sources, fetcher)
     assert not any("Broken internal link" in m for m in _messages(report))
 
-
-# ── robots & sitemap ─────────────────────────────────────────────────────────
-def test_missing_robots_and_sitemap(report, config):
-    fetcher = FakeFetcher({})  # everything 404
-    site_files.check(report, config, fetcher)
-    msgs = _messages(report)
-    assert any("No robots.txt" in m for m in msgs)
-    assert any("Sitemap not found" in m for m in msgs)
-
-
-def test_robots_blocking_everything(report, config):
-    robots = "User-agent: *\nDisallow: /\nSitemap: https://example.com/sitemap.xml"
-    sitemap = ("<urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>"
-               "<url><loc>https://example.com/a</loc></url></urlset>")
-    fetcher = FakeFetcher({
-        "https://example.com/robots.txt": text_result(
-            "https://example.com/robots.txt", robots),
-        "https://example.com/sitemap.xml": text_result(
-            "https://example.com/sitemap.xml", sitemap, content_type="application/xml"),
-    })
-    site_files.check(report, config, fetcher)
-    assert any("disallows the entire site" in m for m in _messages(report))
+# robots.txt / sitemap.xml coverage moved to test_indexability.py (folded into
+# the indexability pillar).
