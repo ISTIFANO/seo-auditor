@@ -18,6 +18,11 @@ It uses **`requests` + `BeautifulSoup`**, enforces a configurable **rate limit**
 so you don't hammer your own server, obeys your `robots.txt` by default, and
 writes a **single self-contained HTML report**.
 
+**Two ways to use it:**
+- 🖥️ a **CLI** (`seo-auditor https://your-site.com`), and
+- 🌐 a **web app** — a **FastAPI** backend + a **React (Vite)** frontend where you
+  enter a URL, watch live crawl progress, and browse the results in the browser.
+
 > ⚠️ **Only audit domains you own or are authorised to test.** This tool sends
 > real HTTP requests. The defaults are polite (1 request/second, robots-aware),
 > but crawling sites you don't control may violate their terms of service.
@@ -37,15 +42,22 @@ seo-auditor/
 │   ├── models.py         # Page, Issue, AuditReport dataclasses
 │   ├── config.py         # defaults + YAML + CLI override merging
 │   ├── report.py         # HTML report renderer
-│   └── checks/           # one module per category of check
-│       ├── titles.py  links.py  images.py
-│       ├── performance.py  schema.py  site_files.py
-├── tests/                # offline unit tests (pytest)
-├── config/
-│   └── config.example.yaml
-├── requirements.txt
+│   ├── checks/           # one module per category of check
+│   │   ├── titles.py  links.py  images.py
+│   │   ├── performance.py  schema.py  site_files.py
+│   └── api/              # FastAPI backend
+│       ├── app.py        # routes + CORS
+│       ├── jobs.py       # background audit jobs (thread pool)
+│       ├── schemas.py    # pydantic request/response models
+│       └── serialize.py  # AuditReport -> JSON
+├── frontend/             # React + Vite single-page app
+│   └── src/  components/ App.jsx  api.js  styles.css
+├── tests/                # offline unit tests (pytest, incl. API)
+├── config/config.example.yaml
+├── requirements.txt          # core (CLI) deps
+├── requirements-api.txt      # + FastAPI / uvicorn
 ├── pyproject.toml
-├── run.py                # run without installing
+├── run.py                # run the CLI without installing
 └── README.md
 ```
 
@@ -145,6 +157,46 @@ python run.py -c config/config.local.yaml
 
 The config file sets the start URL, crawl limits, rate-limit delay, and the
 thresholds used to decide what counts as "too long", "slow", etc.
+
+---
+
+## Web app (FastAPI + React)
+
+Prefer a UI? Run the API and the React frontend side by side.
+
+### 1. Start the backend (FastAPI)
+
+```bash
+# from the project root, with your virtualenv active
+pip install -r requirements-api.txt
+python -m seo_auditor.api          # serves http://127.0.0.1:8000
+#   …or, if you ran `pip install -e ".[api]"`:  seo-auditor-api
+```
+
+Interactive API docs are at **http://127.0.0.1:8000/docs**.
+
+| Method | Endpoint                     | Purpose                              |
+|--------|------------------------------|--------------------------------------|
+| `POST` | `/api/audits`                | Start an audit, returns a job id     |
+| `GET`  | `/api/audits/{id}`           | Poll status + result (when finished) |
+| `GET`  | `/api/audits`                | List recent jobs                     |
+| `GET`  | `/api/audits/{id}/report`    | The full HTML report                 |
+| `GET`  | `/api/health`                | Health check                         |
+
+Audits run in a background thread pool, so `POST /api/audits` returns
+immediately and the client polls `GET /api/audits/{id}` for progress.
+
+### 2. Start the frontend (React + Vite)
+
+```bash
+cd frontend
+npm install
+npm run dev                        # serves http://localhost:5173
+```
+
+Open **http://localhost:5173**, enter your site's URL, and run an audit. The Vite
+dev server proxies `/api` to the backend on port 8000 (see `vite.config.js`), so
+no CORS setup is needed in development. Build for production with `npm run build`.
 
 ---
 
