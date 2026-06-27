@@ -21,6 +21,9 @@ produces a readable HTML report on common on-page and technical SEO issues:
 - 🧩 **Schema markup** — pages missing structured data (JSON-LD / microdata / RDFa)
 - 🗺️ **Sitemap & robots.txt** — missing/invalid files, sitemap not referenced,
   accidental site-wide `Disallow: /`, off-domain sitemap URLs
+- 🔑 **Inferred keywords** — focus keyword, top phrases (TF-IDF), density and
+  cannibalization, from on-page signals only (never ranking data)
+- 🧰 **Generators** — build a `sitemap.xml` from the crawl and fetch your `robots.txt`
 
 It uses **`requests` + `BeautifulSoup`**, enforces a configurable **rate limit**
 so you don't hammer your own server, obeys your `robots.txt` by default, and
@@ -207,8 +210,59 @@ dev server proxies `/api` to the backend on port 8000 (see `vite.config.js`), so
 no CORS setup is needed in development. Build for production with `npm run build`.
 
 The web app adds a **guided walkthrough** of the audit steps, **live crawl
-progress**, and a one-click **PDF export** of the report (with a watermark)
-alongside the full HTML report.
+progress**, a one-click **PDF export**, and **sitemap.xml / robots.txt**
+downloads alongside the full HTML report.
+
+---
+
+## Generate a sitemap.xml & robots.txt
+
+The crawler already maps your site, so it can also **build a `sitemap.xml`** from
+the pages it found and **fetch your `robots.txt`** (or write a sensible template
+if you don't have one).
+
+Standalone script:
+
+```bash
+python scripts/generate_sitemap.py https://your-domain.com -o out/
+#   out/sitemap.xml : every crawlable, 200-OK HTML page
+#   out/robots.txt  : your existing robots.txt, or a generated template
+```
+
+Options: `-m/--max-pages`, `-d/--delay`, `-o/--out-dir`, `-q/--quiet`.
+
+In the **web app**, the results view has **sitemap.xml** and **robots.txt**
+download buttons that generate the files from the audit in your browser.
+
+---
+
+## Inferred keyword analysis
+
+From the crawl data **only** (no Google Search Console, Ahrefs, SEMrush or any
+external API), the auditor infers what each page is **optimised for** using its
+on-page signals — title, headings, URL slug, first paragraph, body text, image
+alt, anchor text and meta keywords.
+
+It produces, per page:
+
+- an **inferred focus keyword** (weighted: title › H1 › URL › first paragraph › body),
+- **top keyword phrases** via TF-IDF over 1/2/3-grams (stop-words removed, light stemming),
+- **keyword density**, an **SEO score**, and concrete **recommendations**,
+- on-page keyword **issues** (focus keyword missing from title/H1/URL/first
+  paragraph, keyword stuffing, no clear focus, multiple H1, thin content);
+
+and, site-wide:
+
+- a **keyword index** (every inferred keyword → pages, average density, variations),
+- **keyword cannibalization** (pages targeting the same focus keyword, with a
+  similarity score and a suggested primary page).
+
+In the web app this appears as a **Keywords** section: a focus-keyword card, a
+density chart, the cannibalization table, and a searchable per-page explorer
+with score/keyword filters. It's also included in the HTML report.
+
+> These are **inferred / target** keywords derived from on-page SEO signals —
+> **not** actual search-engine ranking data.
 
 ---
 
