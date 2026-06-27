@@ -1,1 +1,186 @@
-# seo-auditor
+# SEO Auditor
+
+A small, dependency-light Python tool that crawls **a website you own** and
+produces a readable HTML report on common on-page and technical SEO issues:
+
+- 🏷️ **Title tags** — missing, duplicate, too short / too long
+- 📝 **Meta descriptions** — missing, empty, duplicate, length
+- 🔗 **Broken internal links** — 4xx/5xx targets, with the pages that link to them
+- 🖼️ **Image alt text** — missing or empty `alt` attributes
+- ⏱️ **Page load** — slow server responses, server errors, heavy HTML payloads
+- 🧩 **Schema markup** — pages missing structured data (JSON-LD / microdata / RDFa)
+- 🗺️ **Sitemap & robots.txt** — missing/invalid files, sitemap not referenced,
+  accidental site-wide `Disallow: /`, off-domain sitemap URLs
+
+It uses **`requests` + `BeautifulSoup`**, enforces a configurable **rate limit**
+so you don't hammer your own server, obeys your `robots.txt` by default, and
+writes a **single self-contained HTML report**.
+
+> ⚠️ **Only audit domains you own or are authorised to test.** This tool sends
+> real HTTP requests. The defaults are polite (1 request/second, robots-aware),
+> but crawling sites you don't control may violate their terms of service.
+
+---
+
+## Project layout
+
+```
+seo-auditor/
+├── src/seo_auditor/
+│   ├── cli.py            # command-line interface
+│   ├── audit.py          # orchestrates crawl + checks
+│   ├── crawler.py        # rate-limited BFS crawler + HTML extraction
+│   ├── http.py           # Fetcher: requests.Session + the rate limit
+│   ├── urls.py           # URL normalisation / same-site helpers
+│   ├── models.py         # Page, Issue, AuditReport dataclasses
+│   ├── config.py         # defaults + YAML + CLI override merging
+│   ├── report.py         # HTML report renderer
+│   └── checks/           # one module per category of check
+│       ├── titles.py  links.py  images.py
+│       ├── performance.py  schema.py  site_files.py
+├── tests/                # offline unit tests (pytest)
+├── config/
+│   └── config.example.yaml
+├── requirements.txt
+├── pyproject.toml
+├── run.py                # run without installing
+└── README.md
+```
+
+---
+
+## Setup
+
+Requires **Python 3.10+**.
+
+```bash
+# 1. From the project folder, create and activate a virtual environment
+python -m venv .venv
+
+#    Windows (PowerShell):
+.venv\Scripts\Activate.ps1
+#    Windows (Git Bash) / macOS / Linux:
+source .venv/Scripts/activate      # Git Bash on Windows
+source .venv/bin/activate          # macOS / Linux
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+#    (optional) install as an editable package to get the `seo-auditor` command:
+pip install -e .
+```
+
+---
+
+## Quick tutorial
+
+### 1. Run your first audit
+
+Point it at your site. The simplest run uses all defaults:
+
+```bash
+python run.py https://your-domain.com
+```
+
+…or, if you ran `pip install -e .`:
+
+```bash
+seo-auditor https://your-domain.com
+```
+
+You'll see live progress as it crawls:
+
+```
+Auditing https://your-domain.com (max 100 pages, 1.0s delay)…
+  [200] https://your-domain.com
+  [200] https://your-domain.com/about
+  [404] https://your-domain.com/old-page
+  ...
+
+  Domain        : your-domain.com
+  Pages crawled : 24
+  Errors        : 3
+  Warnings      : 11
+  Notices       : 6
+  Report        : reports/seo-report.html
+```
+
+### 2. Open the report
+
+Open **`reports/seo-report.html`** in any browser. You'll get:
+
+- summary cards (pages crawled, errors, warnings, notices, failed requests),
+- findings grouped by category, each with a severity badge, the affected URL,
+  and a short explanation,
+- a table of every crawled page (status, response time, whether it has a
+  title / meta description / schema, image count).
+
+### 3. Tune the crawl
+
+Common options (CLI flags override the config file):
+
+```bash
+# Crawl more pages, be extra gentle (2s between requests)
+python run.py https://your-domain.com --max-pages 500 --delay 2
+
+# Write the report somewhere specific
+python run.py https://your-domain.com -o reports/run-2024.html
+
+# Faster pass on your own staging box (0.2s delay), custom UA
+python run.py https://staging.your-domain.com -d 0.2 --user-agent "MyAudit/1.0"
+```
+
+Full list: `python run.py --help`.
+
+### 4. Use a config file (optional)
+
+For repeatable runs, copy the example and edit it:
+
+```bash
+cp config/config.example.yaml config/config.local.yaml
+python run.py -c config/config.local.yaml
+```
+
+The config file sets the start URL, crawl limits, rate-limit delay, and the
+thresholds used to decide what counts as "too long", "slow", etc.
+
+---
+
+## How the checks work (notes & caveats)
+
+- **Rate limiting.** Every request — crawling, link verification, robots and
+  sitemap fetches — goes through one `Fetcher` that waits `delay` seconds
+  between calls. Lower it only against servers you control.
+- **Crawl scope.** Stays on the same registrable host (`www.` is treated as the
+  same site), skips `mailto:` / `tel:` / `javascript:` links, and stops at
+  `max_pages`. It obeys `robots.txt` unless you pass `--ignore-robots`.
+- **Broken links.** Targets already fetched during the crawl reuse their status.
+  Internal links the crawl didn't reach (e.g. beyond `max_pages`, or PDFs) get a
+  cheap `HEAD` request (falling back to `GET`).
+- **Page load.** Measures **server response + download time** (close to TTFB) —
+  *not* full browser render time. It's a lightweight proxy to surface slow
+  endpoints and heavy HTML, not a Lighthouse replacement.
+- **Schema markup.** Detects JSON-LD, microdata (`itemscope`) and RDFa
+  (`typeof`). "Missing schema" is a notice, not an error — it's a suggestion.
+
+---
+
+## Running the tests
+
+The unit tests are fully offline (a fake fetcher stands in for the network):
+
+```bash
+pip install pytest        # or: pip install -e ".[dev]"
+pytest
+```
+
+---
+
+## Exit codes
+
+`0` clean (no errors), `1` hard errors were found (useful in CI),
+`2` configuration/usage error.
+
+## License
+
+MIT.
