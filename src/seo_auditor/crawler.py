@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup
 from .config import Config
 from .http import Fetcher
 from .models import ImageRef, Page
-from .urls import normalize, resolve, same_site
+from .urls import normalize, registrable_host, resolve, same_site
 
 
 def _make_soup(html: str) -> BeautifulSoup:
@@ -32,7 +32,16 @@ class Crawler:
         )
         # link target -> set of pages that link to it (for broken-link reporting)
         self.link_sources: dict[str, set[str]] = {}
+        # Hosts allowed to crawl: the start host plus any user-provided allowlist.
+        self._allow_hosts = {
+            a.strip().lower().removeprefix("www.")
+            for a in config.crawl.allowlist if a.strip()
+        }
         self._robots = self._load_robots(config.start_url) if config.crawl.obey_robots else None
+
+    def _in_scope(self, url: str) -> bool:
+        """A URL is crawlable if it's the start host or on the allowlist."""
+        return same_site(url, self.config.start_url) or registrable_host(url) in self._allow_hosts
 
     # ── robots.txt ───────────────────────────────────────────────────────────
     def _load_robots(self, start_url: str):
@@ -60,26 +69,33 @@ class Crawler:
     # ── crawl ────────────────────────────────────────────────────────────────
     def crawl(self, on_page=None) -> list[Page]:
         start = normalize(self.config.start_url)
-        queue: deque[str] = deque([start])
+        queue: deque[tuple[str, int]] = deque([(start, 0)])
         seen: set[str] = {start}
         pages: list[Page] = []
 
         while queue and len(pages) < self.config.crawl.max_pages:
-            url = queue.popleft()
-            if not self._allowed(url):
+            url, depth = queue.popleft()
+            if not (self._in_scope(url) and self._allowed(url)):
                 continue
             page = self._fetch_page(url)
+            page.depth = depth
             pages.append(page)
             if on_page:
                 on_page(page)
 
             # Only follow links from successfully parsed HTML pages.
             if page.ok and page.is_html:
+                # `<meta robots nofollow>` means: don't follow this page's links.
+                follow = not (
+                    self.config.crawl.respect_meta_robots
+                    and page.meta_robots
+                    and "nofollow" in page.meta_robots
+                )
                 for link in page.internal_links:
                     self.link_sources.setdefault(link, set()).add(url)
-                    if link not in seen and len(seen) < self.config.crawl.max_pages * 5:
+                    if follow and link not in seen and len(seen) < self.config.crawl.max_pages * 5:
                         seen.add(link)
-                        queue.append(link)
+                        queue.append((link, depth + 1))
         return pages
 
     def _fetch_page(self, url: str) -> Page:
@@ -90,6 +106,8 @@ class Crawler:
             load_time=result.elapsed,
             content_type=result.content_type,
             size_bytes=result.content_length,
+            final_url=result.url,
+            redirect_chain=result.redirects,
             error=result.error,
         )
         if not result.ok or "html" not in result.content_type:
@@ -115,6 +133,11 @@ class Crawler:
         canonical = soup.find("link", attrs={"rel": "canonical"})
         if canonical and canonical.get("href"):
             page.canonical = canonical["href"].strip()
+
+        for ln in soup.find_all("link", attrs={"rel": "alternate"}):
+            lang, href = ln.get("hreflang"), ln.get("href")
+            if lang and href:
+                page.hreflang.append((lang.strip().lower(), href.strip()))
 
         # Headings (text kept for inferred keyword analysis)
         page.h1_texts = [h.get_text(" ", strip=True) for h in soup.find_all("h1")]
@@ -154,7 +177,7 @@ class Crawler:
             target = resolve(page.url, a["href"])
             if not target:
                 continue
-            if same_site(target, self.config.start_url):
+            if self._in_scope(target):
                 internal.add(target)
             else:
                 external.add(target)
