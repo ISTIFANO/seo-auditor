@@ -1,5 +1,7 @@
 # SEO Auditor
 
+[![CI](https://github.com/ISTIFANO/seo-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/ISTIFANO/seo-auditor/actions/workflows/ci.yml)
+
 A small, dependency-light Python tool that crawls **a website you own** and
 produces a readable HTML report on common on-page and technical SEO issues:
 
