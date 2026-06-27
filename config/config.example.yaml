@@ -1,0 +1,39 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# SEO Auditor — example configuration
+#
+# Copy this file to config/config.local.yaml (git-ignored) and edit it, or pass
+# any of these on the command line (CLI flags always win over the config file).
+# ─────────────────────────────────────────────────────────────────────────────
+
+# The site to audit. Only audit a domain you own / are authorised to test.
+start_url: "https://example.com"
+
+crawl:
+  # Maximum number of pages to fetch. Keeps a run bounded on large sites.
+  max_pages: 100
+  # Seconds to wait between requests — this is the rate limit that stops the
+  # tool from hammering your server. 1.0 is polite; lower it only on your own
+  # staging box.
+  delay: 1.0
+  # Per-request timeout in seconds.
+  timeout: 15
+  # Identify the crawler honestly in your access logs.
+  user_agent: "SEO-Auditor/1.0 (+self-audit)"
+  # Respect Disallow rules in your robots.txt while crawling.
+  obey_robots: true
+
+thresholds:
+  # Title tag length (characters) — outside this range is flagged as a warning.
+  title_min: 10
+  title_max: 60
+  # Meta description length (characters).
+  meta_description_min: 50
+  meta_description_max: 160
+  # Pages whose server response takes longer than this (seconds) are flagged.
+  slow_page_seconds: 2.0
+  # HTML payloads larger than this (kilobytes) are flagged as heavy.
+  heavy_page_kb: 500
+
+report:
+  # Where to write the HTML report.
+  output: "reports/seo-report.html"
