@@ -266,6 +266,31 @@ with score/keyword filters. It's also included in the HTML report.
 
 ---
 
+## Configuration (`config.yaml`)
+
+All weights and thresholds live in `config.yaml`, loaded once — no magic numbers
+in code. It covers crawl limits + **allowlist**, rate limiting, the report paths,
+the (preserved) keyword-engine weights, and each pillar's thresholds. Crawling is
+white-hat: it stays on the start host (plus any `crawl.allowlist` hosts), obeys
+`robots.txt` and `<meta robots>` (`noindex`/`nofollow`), and is rate-limited.
+
+```bash
+python run.py https://your-domain.com -c config.yaml
+```
+
+## Audit pillars
+
+### Pillar 1 — Crawl & indexability
+
+Reuses the crawl to report, per page: HTTP status (4xx/5xx), **redirect chains &
+loops**, `<meta robots>` `noindex`/`nofollow`, **canonical** health
+(missing / self / cross-domain / different-URL), **crawl depth**, and **orphan
+pages**. Site-level: validates `robots.txt` and `sitemap.xml` (well-formed,
+reachable, **in sync** with the crawl) and checks **hreflang** reciprocity +
+`x-default`. Every finding is an `Issue` with a `severity`
+(`critical`/`warning`/`notice`), the `pillar`, the `page_url`, a `message`, and a
+concrete `recommended_fix`. Thresholds: `indexability.*` in `config.yaml`.
+
 ## How the checks work (notes & caveats)
 
 - **Rate limiting.** Every request — crawling, link verification, robots and
