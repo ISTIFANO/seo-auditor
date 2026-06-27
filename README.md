@@ -1,6 +1,14 @@
-# SEO Auditor
+<p align="center">
+  <img src="frontend/public/imgs/Logotipo Carrito de Compras de Supermercado Minimalista Naranja y Rojo (1).png" alt="SEO Auditor" width="400" />
+</p>
 
-[![CI](https://github.com/ISTIFANO/seo-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/ISTIFANO/seo-auditor/actions/workflows/ci.yml)
+<p align="center">
+  <a href="https://github.com/ISTIFANO/seo-auditor/actions/workflows/ci.yml"><img src="https://github.com/ISTIFANO/seo-auditor/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+</p>
+
+<p align="center">
+  <b>Audit your own site's SEO health — broken links, titles, meta, alt text, schema &amp; sitemap —<br/>and export a clean HTML &amp; PDF report. Python (FastAPI) + React, politely rate-limited.</b>
+</p>
 
 A small, dependency-light Python tool that crawls **a website you own** and
 produces a readable HTML report on common on-page and technical SEO issues:
@@ -198,6 +206,10 @@ Open **http://localhost:5173**, enter your site's URL, and run an audit. The Vit
 dev server proxies `/api` to the backend on port 8000 (see `vite.config.js`), so
 no CORS setup is needed in development. Build for production with `npm run build`.
 
+The web app adds a **guided walkthrough** of the audit steps, **live crawl
+progress**, and a one-click **PDF export** of the report (with a watermark)
+alongside the full HTML report.
+
 ---
 
 ## How the checks work (notes & caveats)
@@ -234,6 +246,16 @@ pytest
 
 `0` clean (no errors), `1` hard errors were found (useful in CI),
 `2` configuration/usage error.
+
+## Author
+
+**Aamir El Amiri** — aamirelamiri3@gmail.com
+
+- GitHub: [github.com/ISTIFANO](https://github.com/ISTIFANO)
+- Instagram: [instagram.com/aamir_el_amiri](https://www.instagram.com/aamir_el_amiri/)
+- Discord: `aamirelamiri202`
+
+---
 
 ## License
 
