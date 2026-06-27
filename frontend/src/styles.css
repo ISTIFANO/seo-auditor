@@ -185,6 +185,52 @@ td.url a:hover { color: var(--deep); }
 .app-loader .pl { width: 160px; height: 4px; border-radius: 99px; background: var(--border); margin-top: var(--s4); overflow: hidden; }
 .app-loader .pl i { display: block; height: 100%; background: var(--grad); width: 40%; border-radius: 99px; animation: slide 1.4s var(--ease) infinite; }
 
+/* ── Keywords section ────────────────────────────────────────────────────── */
+.kw-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 0 2px; }
+.kw-head h3 { font-size: 19px; font-weight: 700; }
+.kw-disclaimer { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--deep); background: var(--grad-soft); border: 1px solid rgba(249, 115, 22, 0.2); padding: 5px 11px; border-radius: 99px; font-weight: 600; }
+.kw-disclaimer i { font-size: 15px; }
+
+.kw-top { display: grid; grid-template-columns: 1.3fr 2fr; gap: var(--s2); }
+.kw-focus { padding: var(--s3); display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+.kw-focus__label { font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.kw-focus__kw { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kw-focus__meta { font-size: 13px; color: var(--text-3); }
+.kw-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.kw-chip { padding: var(--s3) var(--s2); text-align: center; }
+.kw-chip b { display: block; font-size: 26px; font-weight: 800; }
+.kw-chip span { font-size: 12px; color: var(--text-3); }
+
+.kw-filters { display: flex; align-items: center; gap: var(--s2); padding: 12px var(--s3); flex-wrap: wrap; }
+.kw-search { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 9px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--r-md); padding: 9px 12px; }
+.kw-search i { color: var(--text-3); font-size: 17px; }
+.kw-search input { background: none; border: none; outline: none; width: 100%; font-size: 14px; font-family: inherit; color: var(--text-1); }
+.kw-min { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+.kw-min select { font-family: inherit; font-size: 13px; padding: 7px 10px; border-radius: var(--r-md); border: 1px solid var(--border-2); background: var(--surface); color: var(--text-1); outline: none; }
+
+.kw-card { padding: var(--s3); }
+.kw-card__title { font-size: 14px; font-weight: 600; margin-bottom: var(--s2); }
+.kw-bars { display: flex; flex-direction: column; gap: 9px; }
+.kw-bar { display: grid; grid-template-columns: 160px 1fr 96px; align-items: center; gap: 12px; }
+.kw-bar__label { font-size: 13px; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kw-bar__track { height: 9px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; }
+.kw-bar__track i { display: block; height: 100%; border-radius: 99px; background: var(--grad); transition: width 0.5s var(--ease); }
+.kw-bar__val { font-size: 12px; color: var(--text-3); text-align: right; white-space: nowrap; }
+
+.kw-expand td { background: var(--surface-soft); padding: 14px var(--s3) 16px; white-space: normal; }
+.kw-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.kw-tag { font-size: 12px; font-weight: 500; color: var(--deep); background: var(--grad-soft); border: 1px solid rgba(249, 115, 22, 0.18); padding: 3px 10px; border-radius: 99px; }
+.rec-list { list-style: none; display: flex; flex-direction: column; gap: 5px; margin: 0 0 4px; }
+.rec-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--text-2); }
+.rec-list li i { font-size: 15px; color: var(--amber); margin-top: 1px; flex: none; }
+.rec-list--issue li i { color: var(--red); }
+.pill--warn { color: var(--amber); background: rgba(217, 119, 6, 0.12); }
+
+@media (max-width: 760px) {
+  .kw-top { grid-template-columns: 1fr; }
+  .kw-bar { grid-template-columns: 110px 1fr 70px; }
+}
+
 /* ── Keyframes ───────────────────────────────────────────────────────────── */
 @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
